@@ -1,0 +1,4 @@
+{
+ "_help": "Fix a wrong entry here. Find the video id at the end of its YouTube link (youtube.com/watch?v=THIS_PART), then add a line like the example below. Write \"remove\" instead of { } to hide an episode. Lines starting with _ are ignored.",
+ "_example": {"story": "Correct story name", "writer": "Correct writer", "category": "Bengali Classic"}
+}

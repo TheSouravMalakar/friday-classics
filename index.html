@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Friday Classics — every episode from Mirchi Bangla</title>
+<meta name="claude:search" content="A searchable list of every Friday Classics audio story from the Mirchi Bangla YouTube channel, with release dates, writers and running times. Readers search by story or writer, filter Bengali and world classics, and open each episode on YouTube. A deep teal banner shows the latest episode above a month-by-month list. Also called an episode guide or index.">
+<meta name="description" content="An unofficial, self-updating list of every Friday Classics audio story on the Mirchi Bangla YouTube channel.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/tiro-bangla@5.3.1/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/hind-siliguri@5.3.1/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/hind-siliguri@5.3.1/500.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/hind-siliguri@5.3.1/600.css">
+<style>
+  :root {
+    --paper: #EEF1EC;
+    --paper-raised: #F7F9F6;
+    --ink: #18211F;
+    --muted: #59645F;
+    --rule: #D2D9D3;
+    --band: #134E4A;
+    --band-ink: #EEF4F1;
+    --band-muted: #A9C7C1;
+    --turmeric: #C98A12;
+    --tag-bn-bg: #D6E6E2; --tag-bn-ink: #134E4A;
+    --tag-world-bg: #F2E4C2; --tag-world-ink: #5F4206;
+    --tag-other-bg: #E0E4E0; --tag-other-ink: #3C4542;
+    --focus: #C98A12;
+    --serif: "Tiro Bangla", "Noto Serif Bengali", Georgia, serif;
+    --sans: "Hind Siliguri", "Noto Sans Bengali", system-ui, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme=light]) {
+      --paper: #121917;
+      --paper-raised: #18211F;
+      --ink: #E4EBE7;
+      --muted: #98A49F;
+      --rule: #2A3532;
+      --band: #0D3A37;
+      --band-ink: #EAF2EF;
+      --band-muted: #8FB2AB;
+      --tag-bn-bg: #1E3D3A; --tag-bn-ink: #A8D4CC;
+      --tag-world-bg: #3D3117; --tag-world-ink: #EBCB86;
+      --tag-other-bg: #273130; --tag-other-ink: #BAC6C1;
+    }
+  }
+  :root[data-theme=dark] {
+      --paper: #121917;
+      --paper-raised: #18211F;
+      --ink: #E4EBE7;
+      --muted: #98A49F;
+      --rule: #2A3532;
+      --band: #0D3A37;
+      --band-ink: #EAF2EF;
+      --band-muted: #8FB2AB;
+      --tag-bn-bg: #1E3D3A; --tag-bn-ink: #A8D4CC;
+      --tag-world-bg: #3D3117; --tag-world-ink: #EBCB86;
+      --tag-other-bg: #273130; --tag-other-ink: #BAC6C1;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 16px;
+    line-height: 1.5;
+  }
+  a { color: inherit; }
+  :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
+  .wrap { max-width: 880px; margin: 0 auto; padding: 0 20px; }
+
+  /* Header band: the latest broadcast */
+  .band { background: var(--band); color: var(--band-ink); padding: 28px 0 40px; }
+  .masthead { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .site-name { font-family: var(--serif); font-size: 22px; margin: 0; font-weight: 400; }
+  .site-name span { color: var(--band-muted); font-size: 18px; margin-left: 8px; }
+  .count-line { color: var(--band-muted); font-size: 14px; margin: 0; }
+  .latest { margin-top: 36px; }
+  .latest-when { color: var(--band-muted); font-size: 15px; margin: 0 0 4px; display: flex; align-items: center; gap: 10px; }
+  .latest-when::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--turmeric); box-shadow: 0 0 0 4px rgba(201,138,18,.25); flex: none; }
+  .latest-story {
+    font-family: var(--serif); font-weight: 400;
+    font-size: clamp(40px, 9vw, 76px); line-height: 1.04;
+    margin: 6px 0 10px; letter-spacing: -0.01em; text-wrap: balance;
+  }
+  .latest-meta { font-size: 18px; margin: 0 0 22px; color: var(--band-ink); }
+  .latest-meta .dur { color: var(--band-muted); }
+  .listen {
+    display: inline-flex; align-items: center; gap: 10px;
+    background: var(--band-ink); color: var(--band); text-decoration: none;
+    font-weight: 600; font-size: 16px; padding: 11px 18px 10px; border-radius: 999px;
+  }
+  .listen svg { width: 14px; height: 14px; }
+  .listen:hover { background: #fff; }
+
+  /* Controls */
+  .controls { position: sticky; top: 0; z-index: 5; background: var(--paper); border-bottom: 1px solid var(--rule); padding: 14px 0 12px; }
+  .controls .wrap { display: grid; gap: 10px; }
+  .search {
+    width: 100%; font: inherit; font-size: 17px; color: var(--ink);
+    background: var(--paper-raised); border: 1px solid var(--rule); border-radius: 10px;
+    padding: 10px 14px;
+  }
+  .search::placeholder { color: var(--muted); }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .seg { display: inline-flex; background: var(--paper-raised); border: 1px solid var(--rule); border-radius: 10px; padding: 3px; overflow-x: auto; max-width: 100%; }
+  .seg button {
+    font: inherit; font-size: 14px; color: var(--muted); background: none; border: 0;
+    padding: 6px 11px 5px; border-radius: 7px; cursor: pointer; white-space: nowrap;
+  }
+  .seg button[aria-pressed="true"] { background: var(--band); color: var(--band-ink); }
+  select {
+    font: inherit; font-size: 14px; color: var(--ink); background: var(--paper-raised);
+    border: 1px solid var(--rule); border-radius: 10px; padding: 7px 10px; max-width: 100%;
+  }
+  .result-line { font-size: 14px; color: var(--muted); margin: 0; }
+  .result-line button { font: inherit; color: var(--ink); background: none; border: 0; text-decoration: underline; cursor: pointer; padding: 0; }
+
+  /* Listing */
+  main { padding: 8px 0 60px; }
+  .month { font-family: var(--serif); font-weight: 400; font-size: 22px; margin: 34px 0 6px; color: var(--muted); }
+  ol.episodes { list-style: none; margin: 0; padding: 0; }
+  .ep { border-bottom: 1px solid var(--rule); }
+  .ep a {
+    display: grid; grid-template-columns: 64px 1fr auto; gap: 4px 16px; align-items: baseline;
+    text-decoration: none; padding: 14px 4px;
+  }
+  .ep a:hover .story { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+  .ep .when { font-size: 14px; color: var(--muted); line-height: 1.3; }
+  .ep .when b { display: block; font-weight: 500; color: var(--ink); font-size: 15px; }
+  .ep .story { font-family: var(--serif); font-size: 21px; line-height: 1.25; }
+  .ep .by { display: block; font-size: 15px; color: var(--muted); margin-top: 2px; }
+  .ep .by abbr { text-decoration: underline dotted; cursor: help; }
+  .ep .side { text-align: right; font-size: 14px; color: var(--muted); white-space: nowrap; }
+  .ep .num { display: block; font-size: 12px; margin-top: 4px; }
+  .tag { display: inline-block; font-size: 12px; font-weight: 500; padding: 1px 8px 0; border-radius: 999px; margin-left: 8px; vertical-align: 2px; font-family: var(--sans); }
+  .tag.bn { background: var(--tag-bn-bg); color: var(--tag-bn-ink); }
+  .tag.world { background: var(--tag-world-bg); color: var(--tag-world-ink); }
+  .tag.other { background: var(--tag-other-bg); color: var(--tag-other-ink); }
+  .empty { padding: 40px 0; color: var(--muted); }
+  .empty button { font: inherit; color: var(--ink); background: none; border: 1px solid var(--rule); border-radius: 999px; padding: 6px 14px; cursor: pointer; margin-top: 8px; }
+
+  footer { border-top: 1px solid var(--rule); padding: 24px 0 40px; font-size: 14px; color: var(--muted); }
+  footer p { margin: 0 0 8px; max-width: 62ch; }
+
+  @media (max-width: 560px) {
+    .wrap { padding: 0 16px; }
+    .band { padding: 20px 0 30px; }
+    .latest { margin-top: 26px; }
+    .latest-meta { font-size: 16px; }
+    .ep a { grid-template-columns: 1fr auto; padding: 12px 2px; }
+    .ep .when { grid-column: 1 / -1; display: flex; gap: 6px; }
+    .ep .when b { display: inline; font-size: 14px; }
+    .ep .story { font-size: 19px; }
+    .tag { margin-left: 6px; }
+    .controls { position: static; }
+    #writer { flex: 1 1 0; min-width: 0; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .latest-when::before { animation: pulse 2.4s ease-in-out infinite; }
+    @keyframes pulse { 50% { box-shadow: 0 0 0 7px rgba(201,138,18,0); } }
+  }
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="wrap">
+    <div class="masthead">
+      <h1 class="site-name">Friday Classics <span lang="bn">শুক্রবারের ক্লাসিক</span></h1>
+      <p class="count-line" id="countLine"></p>
+    </div>
+    <section class="latest" id="latest" aria-label="Latest episode" hidden>
+      <p class="latest-when" id="latestWhen"></p>
+      <h2 class="latest-story" id="latestStory"></h2>
+      <p class="latest-meta" id="latestMeta"></p>
+      <a class="listen" id="latestLink" target="_blank" rel="noopener">
+        <svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 1.2v11.6L12.5 7z" fill="currentColor"/></svg>
+        Listen on YouTube
+      </a>
+    </section>
+  </div>
+</header>
+
+<div class="controls" role="search">
+  <div class="wrap">
+    <input class="search" id="q" type="search" placeholder="Search a story or writer" aria-label="Search a story or writer" autocomplete="off">
+    <div class="row">
+      <div class="seg" role="group" aria-label="Kind of story" id="seg">
+        <button type="button" data-cat="all" aria-pressed="true">All</button>
+        <button type="button" data-cat="Bengali Classic" aria-pressed="false">Bengali</button>
+        <button type="button" data-cat="World Classic" aria-pressed="false">World</button>
+        <button type="button" data-cat="other" aria-pressed="false">Compilations and specials</button>
+      </div>
+      <select id="writer" aria-label="Writer"><option value="">Every writer</option></select>
+      <select id="sort" aria-label="Order">
+        <option value="new">Newest first</option>
+        <option value="old">Oldest first</option>
+        <option value="long">Longest first</option>
+        <option value="short">Shortest first</option>
+      </select>
+    </div>
+    <p class="result-line" id="resultLine" aria-live="polite"></p>
+  </div>
+</div>
+
+<main class="wrap" id="list"><p class="empty">Loading the episode list…</p></main>
+
+<footer class="wrap">
+  <p>An unofficial index of the Friday Classics series on the <a href="https://www.youtube.com/@MirchiBangla" target="_blank" rel="noopener">Mirchi Bangla YouTube channel</a>. The stories, recordings and the Friday Classics name belong to Radio Mirchi.</p>
+  <p id="checked"></p>
+</footer>
+
+<script>
+(function () {
+  const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+  const DAYS = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+  const state = { q: "", cat: "all", writer: "", sort: "new" };
+  let episodes = [];
+
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const parts = (d) => { const [y, m, day] = d.split("-").map(Number); const dt = new Date(Date.UTC(y, m - 1, day)); return { y, m, day, dow: dt.getUTCDay() }; };
+  const longDate = (d) => { const p = parts(d); return `${DAYS[p.dow]} ${p.day} ${MONTHS[p.m - 1]} ${p.y}`; };
+  const fmtDur = (s) => {
+    if (!s && s !== 0) return "";
+    const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60);
+    return h ? `${h} hr ${m} min` : `${m} min`;
+  };
+  const norm = (s) => String(s || "").toLowerCase().normalize("NFKD").replace(/[̀-ͯ]/g, "");
+  const tagClass = (c) => c === "Bengali Classic" ? "bn" : c === "World Classic" ? "world" : "other";
+  const tagLabel = (c) => c === "Bengali Classic" ? "Bengali" : c === "World Classic" ? "World" : c;
+
+  async function load() {
+    if (window.EPISODES) return { eps: window.EPISODES, meta: window.META || {} };
+    const res = await fetch("data/episodes.json", { cache: "no-cache" });
+    if (!res.ok) throw new Error("episodes " + res.status);
+    const eps = await res.json();
+    let meta = {};
+    try { const m = await fetch("data/meta.json", { cache: "no-cache" }); if (m.ok) meta = await m.json(); } catch (e) {}
+    return { eps, meta };
+  }
+
+  function setup(meta) {
+    // number episodes oldest → newest, the way the series counts
+    episodes.sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id));
+    episodes.forEach((e, i) => { e.n = i + 1; e._s = norm(e.story + " " + e.writer + " " + (e.title || "")); });
+
+    const first = episodes[0], newest = episodes[episodes.length - 1];
+    $("countLine").textContent = `${episodes.length} episodes since ${parts(first.date).day} ${MONTHS[parts(first.date).m - 1]} ${parts(first.date).y}`;
+
+    const latest = [...episodes].reverse().find((e) => e.category !== "Compilation") || newest;
+    $("latestWhen").textContent = `Latest episode, ${longDate(latest.date)}`;
+    $("latestStory").textContent = latest.story;
+    $("latestMeta").innerHTML = `${esc(latest.writer)}${latest.seconds ? ` <span class="dur">— ${fmtDur(latest.seconds)}</span>` : ""}`;
+    $("latestLink").href = `https://www.youtube.com/watch?v=${latest.id}`;
+    $("latest").hidden = false;
+
+    const counts = {};
+    episodes.forEach((e) => { if (e.writer && e.writer !== "Various") counts[e.writer] = (counts[e.writer] || 0) + 1; });
+    Object.keys(counts).sort((a, b) => a.localeCompare(b)).forEach((w) => {
+      const o = document.createElement("option"); o.value = w; o.textContent = `${w} (${counts[w]})`; $("writer").appendChild(o);
+    });
+
+    if (meta.lastChecked) {
+      const d = new Date(meta.lastChecked);
+      $("checked").textContent = `The list checks the channel for new episodes every day. Last checked ${d.toLocaleString(undefined, { dateStyle: "long", timeStyle: "short" })}.`;
+    } else if (meta.preview) {
+      $("checked").textContent = "This is a preview copy. The live site checks the channel for new episodes every day.";
+    } else {
+      $("checked").textContent = "The list checks the channel for new episodes every day.";
+    }
+  }
+
+  function filtered() {
+    const q = norm(state.q).trim();
+    let out = episodes.filter((e) => {
+      if (state.cat === "other" ? (e.category === "Bengali Classic" || e.category === "World Classic") : (state.cat !== "all" && e.category !== state.cat)) return false;
+      if (state.writer && e.writer !== state.writer) return false;
+      if (q && !q.split(/\s+/).every((w) => e._s.includes(w))) return false;
+      return true;
+    });
+    const by = { new: (a, b) => b.n - a.n, old: (a, b) => a.n - b.n, long: (a, b) => (b.seconds || 0) - (a.seconds || 0), short: (a, b) => (a.seconds || 1e9) - (b.seconds || 1e9) }[state.sort];
+    return out.sort(by);
+  }
+
+  function row(e) {
+    const p = parts(e.date);
+    const writer = e.writerNote ? `<abbr title="${esc(e.writerNote)}">${esc(e.writer)}</abbr>` : esc(e.writer);
+    return `<li class="ep"><a href="https://www.youtube.com/watch?v=${esc(e.id)}" target="_blank" rel="noopener">
+      <span class="when"><b>${DAYS[p.dow].slice(0, 3)} ${p.day}</b>${MONTHS[p.m - 1].slice(0, 3)} ${p.y}</span>
+      <span><span class="story">${esc(e.story)}</span><span class="tag ${tagClass(e.category)}">${esc(tagLabel(e.category))}</span><span class="by">${writer}</span></span>
+      <span class="side">${e.seconds ? fmtDur(e.seconds) : ""}<span class="num">No. ${e.n}</span></span>
+    </a></li>`;
+  }
+
+  function render() {
+    const list = filtered();
+    const total = episodes.length;
+    const narrowed = state.q || state.cat !== "all" || state.writer;
+    $("resultLine").innerHTML = narrowed
+      ? `Showing ${list.length} of ${total} episodes. <button type="button" id="clearAll">Show all</button>`
+      : `Showing all ${total} episodes.`;
+    if ($("clearAll")) $("clearAll").onclick = clearAll;
+
+    if (!list.length) {
+      $("list").innerHTML = `<div class="empty"><p>No episode matches${state.q ? ` “${esc(state.q)}”` : " these filters"}.</p><button type="button" id="clearEmpty">Show all episodes</button></div>`;
+      $("clearEmpty").onclick = clearAll;
+      return;
+    }
+    let html = "";
+    if (state.sort === "new" || state.sort === "old") {
+      let cur = "";
+      for (const e of list) {
+        const p = parts(e.date), key = `${p.y}-${p.m}`;
+        if (key !== cur) { if (cur) html += "</ol>"; html += `<h3 class="month">${MONTHS[p.m - 1]} ${p.y}</h3><ol class="episodes">`; cur = key; }
+        html += row(e);
+      }
+      html += "</ol>";
+    } else {
+      html = `<ol class="episodes" style="margin-top:20px">${list.map(row).join("")}</ol>`;
+    }
+    $("list").innerHTML = html;
+  }
+
+  function clearAll() {
+    state.q = ""; state.cat = "all"; state.writer = "";
+    $("q").value = ""; $("writer").value = "";
+    document.querySelectorAll("#seg button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.cat === "all")));
+    render();
+  }
+
+  $("q").addEventListener("input", (ev) => { state.q = ev.target.value; render(); });
+  $("writer").addEventListener("change", (ev) => { state.writer = ev.target.value; render(); });
+  $("sort").addEventListener("change", (ev) => { state.sort = ev.target.value; render(); });
+  $("seg").addEventListener("click", (ev) => {
+    const b = ev.target.closest("button"); if (!b) return;
+    state.cat = b.dataset.cat;
+    document.querySelectorAll("#seg button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    render();
+  });
+
+  load().then(({ eps, meta }) => { episodes = eps; setup(meta); render(); })
+    .catch(() => { $("list").innerHTML = `<p class="empty">The episode list didn't load. Refresh the page to try again.</p>`; });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,67 @@
+# Checks the Mirchi Bangla channel every day, adds new Friday Classics episodes,
+# and publishes the website. You never need to edit this file.
+name: Update the episode list
+
+on:
+  schedule:
+    - cron: "17 19 * * *"   # every day at 01:17 Bangladesh time (19:17 UTC)
+  workflow_dispatch:        # lets you run it by hand from the Actions tab
+  push:
+    branches: [main]        # republish whenever you change a file
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: update-and-publish
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Check the tests still pass
+        run: python3 -m unittest discover tests
+
+      - name: Look for new episodes
+        env:
+          YT_API_KEY: ${{ secrets.YT_API_KEY }}
+        run: python3 scripts/update.py
+
+      - name: Save new episodes
+        run: |
+          if git diff --quiet -- data; then
+            echo "No new episodes."
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add data
+            git commit -m "Add new Friday Classics episodes"
+            git pull --rebase
+            git push
+          fi
+
+      - name: Prepare the website
+        run: |
+          mkdir -p _site/data
+          cp index.html _site/
+          cp data/episodes.json _site/data/
+          echo "{\"lastChecked\": \"$(date -u +%Y-%m-%dT%H:%M:%SZ)\"}" > _site/data/meta.json
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+
+  publish:
+    needs: update
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
