@@ -18,17 +18,18 @@ You don't need to do anything.
 ## Fixing a wrong entry
 
 The program reads names from video titles, so now and then it may get a writer or story wrong.
-To fix one:
 
-1. Open the episode on YouTube and copy the part of its link after `watch?v=` (for example `kKKu9679COI`).
-2. In this repository, open `data/overrides.json` and click the pencil icon to edit it.
-3. Add a line with that id and the correct details, for example:
-   ```json
-   "kKKu9679COI": {"writer": "Bibhutibhushan Bandyopadhyay"},
+1. Open [`data/corrections.txt`](data/corrections.txt) and click the pencil icon to edit it.
+2. At the bottom, add one line per fix, for example:
    ```
-   You can set `story`, `writer`, `category` (`Bengali Classic`, `World Classic`, `Compilation` or `Special`) and `date`.
-   To hide an episode completely, write `"kKKu9679COI": "remove",`
-4. Click **Commit changes**. The website updates within a couple of minutes.
+   Atithi | writer | Rabindranath Tagore
+   ```
+   That is: the story name exactly as the website shows it, then what to change
+   (`writer`, `story`, `category` or `date`), then the correct value. To hide an episode: `Atithi | remove`
+3. Click **Commit changes**, then **Commit changes** again. The website updates about 2 minutes later.
+
+To undo a fix, delete its line. If a line can't be used (a misspelt story name, for example), nothing breaks:
+the reason is shown under **Actions**, in the newest "Update the episode list" run.
 
 ## Running it right now
 
@@ -61,7 +62,7 @@ repository active, but if the show takes a long break, go to **Actions** and cli
 | --- | --- |
 | `index.html` | The website page |
 | `data/episodes.json` | The list of episodes |
-| `data/overrides.json` | Your corrections |
+| `data/corrections.txt` | Your corrections |
 | `scripts/update.py` | The program that finds new episodes |
 | `tests/` | Checks that run before every update |
 | `.github/workflows/update.yml` | The daily schedule |

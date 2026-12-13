@@ -110,29 +110,47 @@ class FeedAndMerge(unittest.TestCase):
         ids = [f["id"] for f in update.parse_feed(FEED)]
         self.assertEqual(ids, ["NEW00000001", "NEW00000003", "kKKu9679COI"])
 
-    def test_merge_adds_new_and_applies_overrides(self):
+    def test_merge_adds_new(self):
         eps = [{"id": "kKKu9679COI", "date": "2026-12-04", "story": "Canvasser Krishnalal",
                 "writer": "Bibhutibhushan Bandyopadhyay", "category": "Bengali Classic", "seconds": 2477}]
-        found = update.parse_feed(FEED)
-        added = update.merge(eps, found, {"NEW00000003": {"story": "Dracula (Part 1)"}})
+        added = update.merge(eps, update.parse_feed(FEED))
         self.assertEqual([e["id"] for e in added], ["NEW00000001", "NEW00000003"])
-        self.assertEqual(len(eps), 3)
         dracula = next(e for e in eps if e["id"] == "NEW00000003")
         # 19:00 UTC on the 18th is already the 19th in Kolkata
         self.assertEqual(dracula["date"], "2026-12-19")
-        self.assertEqual(dracula["story"], "Dracula (Part 1)")
         self.assertEqual(dracula["category"], "World Classic")
         self.assertEqual([e["date"] for e in eps], sorted(e["date"] for e in eps))
 
     def test_merge_twice_adds_nothing(self):
         eps = []
-        update.merge(eps, update.parse_feed(FEED), {})
-        self.assertEqual(update.merge(eps, update.parse_feed(FEED), {}), [])
+        update.merge(eps, update.parse_feed(FEED))
+        self.assertEqual(update.merge(eps, update.parse_feed(FEED)), [])
 
-    def test_remove_override(self):
+    def test_corrections(self):
         eps = []
-        update.merge(eps, update.parse_feed(FEED), {"NEW00000003": "remove"})
-        self.assertNotIn("NEW00000003", [e["id"] for e in eps])
+        update.merge(eps, update.parse_feed(FEED))
+        text = """# a comment
+pather panchali | writer | Bibhutibhushan Bandyopadhyay (novel)
+Dracula | story | Dracula (Part 1)
+NEW00000001 | category | world
+Canvasser Krishnalal | remove
+No Such Story | writer | Someone
+Dracula | colour | red
+"""
+        problems = update.apply_corrections(eps, text)
+        by = {e["id"]: e for e in eps}
+        self.assertEqual(by["NEW00000001"]["writer"], "Bibhutibhushan Bandyopadhyay (novel)")
+        self.assertEqual(by["NEW00000001"]["category"], "World Classic")
+        self.assertEqual(by["NEW00000003"]["story"], "Dracula (Part 1)")
+        self.assertTrue(by["kKKu9679COI"]["hidden"])
+        self.assertEqual(len(problems), 2)
+        self.assertIn("Line 6", problems[0])
+        self.assertIn("Line 7", problems[1])
+        # the next day, the old story name still finds the renamed episode, and nothing is reported
+        self.assertEqual(update.apply_corrections(eps, "Dracula | story | Dracula (Part 1)"), [])
+        # deleting the remove line brings the episode back
+        update.apply_corrections(eps, "")
+        self.assertNotIn("hidden", by["kKKu9679COI"])
 
     def test_promos_and_shorts_are_skipped(self):
         self.assertFalse(update.looks_like_episode("শুনুন World Classics-এ Julius Caesar"))

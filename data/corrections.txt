@@ -1,0 +1,23 @@
+# ─────────────────────────────────────────────────────────────────────────
+# CORRECTIONS: fix any episode the website shows wrongly.
+#
+# Write one line per fix, below the dashed line at the bottom, like this:
+#
+#     Story name | writer | Correct writer name
+#
+# • Story name: copy it exactly as the website shows it.
+# • What you can change: writer, story, category or date.
+#     category is one of: Bengali, World, Compilation, Special
+#     date is written year-month-day, like 2026-12-11
+# • To hide an episode completely:   Story name | remove
+#
+# Examples (lines starting with # are ignored, so these do nothing):
+# Atithi | writer | Rabindranath Tagore
+# Julius Caesar | category | World
+# Les Miserables (Part 1) | date | 2026-03-20
+# Bhoot Shikari Mejokarta | remove
+#
+# To undo a fix, delete its line. The website updates about 2 minutes after
+# you save. If a line can't be used, the reason is shown on GitHub under
+# Actions → the newest "Update the episode list" run.
+# ─────────────────────────────────────────────────────────────────────────

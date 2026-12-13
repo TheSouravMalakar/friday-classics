@@ -10,7 +10,7 @@ How it finds new uploads:
 An upload counts as Friday Classics when its title or description mentions
 "Friday Classics" or "World Classics".
 
-Corrections you make in data/overrides.json always win over what this script works out.
+Corrections you write in data/corrections.txt always win over what this script works out.
 """
 from __future__ import annotations
 
@@ -29,7 +29,7 @@ from zoneinfo import ZoneInfo
 
 ROOT = Path(__file__).resolve().parent.parent
 EPISODES = ROOT / "data" / "episodes.json"
-OVERRIDES = ROOT / "data" / "overrides.json"
+CORRECTIONS = ROOT / "data" / "corrections.txt"
 CHANNEL = ROOT / "data" / "channel.json"
 
 HANDLE = "MirchiBangla"
@@ -427,8 +427,8 @@ def load_json(path: Path, default):
     return json.loads(path.read_text(encoding="utf-8")) if path.exists() else default
 
 
-def merge(episodes: list, found: list, overrides: dict) -> list:
-    """Add newly found uploads; fill in missing durations; apply overrides. Returns added episodes."""
+def merge(episodes: list, found: list) -> list:
+    """Add newly found uploads and fill in missing durations. Returns the added episodes."""
     by_id = {e["id"]: e for e in episodes}
     added = []
     for f in found:
@@ -443,19 +443,67 @@ def merge(episodes: list, found: list, overrides: dict) -> list:
         episodes.append(e)
         by_id[e["id"]] = e
         added.append(e)
-    for vid, fix in overrides.items():
-        if vid in by_id and isinstance(fix, dict):
-            by_id[vid].update({k: v for k, v in fix.items() if k in {"story", "writer", "category", "date", "seconds", "writerNote"}})
-            by_id[vid].pop("needsReview", None)
-    remove = {vid for vid, fix in overrides.items() if fix == "remove"}
-    episodes[:] = [e for e in episodes if e["id"] not in remove]
     episodes.sort(key=lambda e: (e["date"], e["id"]))
     return added
 
 
+CATEGORY_NAMES = {"bengali classic": "Bengali Classic", "bengali": "Bengali Classic", "world classic": "World Classic",
+                  "world": "World Classic", "compilation": "Compilation", "special": "Special"}
+CHANGEABLE = {"story", "writer", "category", "date"}
+
+
+def apply_corrections(episodes: list, text: str) -> list:
+    """Apply data/corrections.txt. Each line:  Story name (or video id) | what to change | new value
+    or  Story name | remove.  Returns a list of problems, one per line that could not be used."""
+    problems = []
+    for e in episodes:
+        e.pop("hidden", None)  # deleting a "remove" line brings the episode back
+    for n, line in enumerate(text.splitlines(), 1):
+        line = line.strip()
+        if not line or line.startswith("#"):
+            continue
+        parts = [p.strip() for p in line.split("|")]
+        key = parts[0]
+        matches = [e for e in episodes if e["id"] == key] or [
+            e for e in episodes if norm(key) in (norm(e["story"]), norm(e.get("storyAsFound", "")))]
+        if not matches:
+            problems.append(f"Line {n}: no episode is called \u201c{key}\u201d. Copy the story name exactly as the website shows it.")
+            continue
+        if len(matches) > 1:
+            problems.append(f"Line {n}: more than one episode is called \u201c{key}\u201d. Use the video id from its "
+                            f"YouTube link instead (the letters after watch?v=).")
+            continue
+        e = matches[0]
+        if len(parts) == 2 and parts[1].lower() == "remove":
+            e["hidden"] = True
+            continue
+        if len(parts) != 3 or not parts[2]:
+            problems.append(f"Line {n}: write it as   Story name | writer | New writer name")
+            continue
+        field, value = parts[1].lower(), parts[2]
+        if field not in CHANGEABLE:
+            problems.append(f"Line {n}: \u201c{parts[1]}\u201d can't be changed. Use story, writer, category or date.")
+            continue
+        if field == "category":
+            value = CATEGORY_NAMES.get(value.lower())
+            if not value:
+                problems.append(f"Line {n}: the category must be Bengali, World, Compilation or Special.")
+                continue
+        if field == "date" and not re.fullmatch(r"\d{4}-\d{2}-\d{2}", value):
+            problems.append(f"Line {n}: write the date as year-month-day, for example 2026-12-11.")
+            continue
+        if field == "story":
+            e.setdefault("storyAsFound", e["story"])
+        if field == "writer":
+            e.pop("writerNote", None)
+        e[field] = value
+        e.pop("needsReview", None)
+    episodes.sort(key=lambda e: (e["date"], e["id"]))
+    return problems
+
+
 def main() -> int:
     episodes = load_json(EPISODES, [])
-    overrides = {k: v for k, v in load_json(OVERRIDES, {}).items() if not k.startswith("_")}
     known = {e["id"] for e in episodes}
     newest = max((e["date"] for e in episodes), default="")
 
@@ -471,7 +519,8 @@ def main() -> int:
             raise
 
     before = json.dumps(episodes, sort_keys=True, ensure_ascii=False)
-    added = merge(episodes, found, overrides)
+    added = merge(episodes, found)
+    problems = apply_corrections(episodes, CORRECTIONS.read_text(encoding="utf-8") if CORRECTIONS.exists() else "")
     after = json.dumps(episodes, sort_keys=True, ensure_ascii=False)
     if after != before:
         EPISODES.write_text(json.dumps(episodes, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
@@ -480,11 +529,14 @@ def main() -> int:
     for e in added:
         flag = "  (please check the writer)" if e.get("needsReview") else ""
         lines.append(f"  + {e['date']}  {e['story']} — {e['writer']} [{e['category']}]{flag}")
+    if problems:
+        lines.append("Some lines in data/corrections.txt were not used:")
+        lines += [f"  ! {p}" for p in problems]
     print("\n".join(lines))
     summary = os.environ.get("GITHUB_STEP_SUMMARY")
     if summary:
         with open(summary, "a", encoding="utf-8") as fh:
-            fh.write("\n".join(lines).replace("  + ", "- ") + "\n")
+            fh.write("\n".join(lines).replace("  + ", "- ").replace("  ! ", "- ") + "\n")
     return 0
 
 
