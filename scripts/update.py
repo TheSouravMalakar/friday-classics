@@ -277,6 +277,18 @@ def parse_title(title: str) -> dict:
 # --------------------------------------------------------------------------------------
 # Fetching
 # --------------------------------------------------------------------------------------
+def looks_like_episode(title: str, link: str = "", seconds=None) -> bool:
+    """Skip promo clips and Shorts. Every real episode title is split with '|' and runs for minutes,
+    while promos look like "শুনুন World Classics-এ Julius Caesar"."""
+    if "/shorts/" in link:
+        return False
+    if "|" not in title:
+        return False
+    if seconds is not None and seconds < 300:
+        return False
+    return True
+
+
 def get(url: str, timeout: int = 30) -> bytes:
     req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept-Language": "en-US,en;q=0.9"})
     with urllib.request.urlopen(req, timeout=timeout) as r:
@@ -344,7 +356,7 @@ def fetch_with_api(key: str, known: set, newest_known: str) -> list:
             f["seconds"] = iso_duration_seconds(v["contentDetails"].get("duration", ""))
             f["published"] = v["snippet"].get("publishedAt", f["published"])
             f["title"] = v["snippet"].get("title", f["title"])
-    return found
+    return [f for f in found if looks_like_episode(f["title"], seconds=f.get("seconds"))]
 
 
 def channel_id() -> str:
@@ -377,18 +389,27 @@ def parse_feed(xml_bytes: bytes) -> list:
         title = e.findtext("a:title", default="", namespaces=ns)
         pub = e.findtext("a:published", default="", namespaces=ns)
         desc = e.findtext("media:group/media:description", default="", namespaces=ns)
-        if vid and pub and MATCH.search(title + "\n" + desc):
+        link_el = e.find("a:link", ns)
+        link = link_el.get("href", "") if link_el is not None else ""
+        if vid and pub and MATCH.search(title + "\n" + desc) and looks_like_episode(title, link):
             out.append({"id": vid, "title": title, "published": pub})
     return out
 
 
 def watch_page_seconds(vid: str):
     try:
-        page = get(f"https://www.youtube.com/watch?v={vid}").decode("utf-8", "replace")
+        req = urllib.request.Request(f"https://www.youtube.com/watch?v={vid}", headers={
+            "User-Agent": USER_AGENT, "Accept-Language": "en-US,en;q=0.9", "Cookie": "SOCS=CAI; CONSENT=YES+1"})
+        with urllib.request.urlopen(req, timeout=30) as r:
+            page = r.read().decode("utf-8", "replace")
         m = re.search(r'"lengthSeconds":"(\d+)"', page)
-        return int(m.group(1)) if m else None
-    except Exception:
-        return None
+        if m:
+            return int(m.group(1))
+        why = "YouTube asked to confirm we are not a bot" if "not a bot" in page else "no length on the page"
+        print(f"  (no duration for {vid}: {why}; add a YT_API_KEY secret to get durations)", file=sys.stderr)
+    except Exception as exc:  # noqa: BLE001
+        print(f"  (no duration for {vid}: {exc})", file=sys.stderr)
+    return None
 
 
 def fetch_with_rss() -> list:

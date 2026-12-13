@@ -88,7 +88,7 @@ class ParseTitles(unittest.TestCase):
         self.assertNotIn("needsReview", update.parse_title(CASES[0][0]))
 
 
-FEED = b"""<?xml version="1.0" encoding="UTF-8"?>
+FEED = """<?xml version="1.0" encoding="UTF-8"?>
 <feed xmlns:yt="http://www.youtube.com/xml/schemas/2015" xmlns:media="http://search.yahoo.com/mrss/" xmlns="http://www.w3.org/2005/Atom">
  <entry><yt:videoId>NEW00000001</yt:videoId><title>Friday Classics | Pather Panchali | Bibhutibhushan Bandyopadhyay | Mirchi Bangla</title>
   <published>2026-12-11T16:30:05+00:00</published><media:group><media:description>A classic.</media:description></media:group></entry>
@@ -96,9 +96,13 @@ FEED = b"""<?xml version="1.0" encoding="UTF-8"?>
   <published>2026-12-13T16:30:05+00:00</published><media:group><media:description>Not ours.</media:description></media:group></entry>
  <entry><yt:videoId>NEW00000003</yt:videoId><title>Dracula | Bram Stoker | Mirchi Bangla Audio Story</title>
   <published>2026-12-18T19:00:00+00:00</published><media:group><media:description>Part of World Classics on Friday Classics.</media:description></media:group></entry>
+ <entry><yt:videoId>PROMO000001</yt:videoId><title>শুনুন World Classics-এ Julius Caesar</title><link rel="alternate" href="https://www.youtube.com/shorts/PROMO000001"/>
+  <published>2026-12-11T10:00:00+00:00</published><media:group><media:description>Friday Classics</media:description></media:group></entry>
+ <entry><yt:videoId>PROMO000002</yt:videoId><title>শুনুন সম্পূর্ণ গল্প Mirchi Bangla-তে</title><link rel="alternate" href="https://www.youtube.com/watch?v=PROMO000002"/>
+  <published>2026-12-12T10:00:00+00:00</published><media:group><media:description>Friday Classics এ শুনুন</media:description></media:group></entry>
  <entry><yt:videoId>kKKu9679COI</yt:videoId><title>Friday Classics | Canvasser Krishnalal | Bibhutibhushan Bandyopadhyay | Mirchi Bangla</title>
   <published>2026-12-04T16:30:33+00:00</published><media:group><media:description></media:description></media:group></entry>
-</feed>"""
+</feed>""".encode("utf-8")
 
 
 class FeedAndMerge(unittest.TestCase):
@@ -129,6 +133,12 @@ class FeedAndMerge(unittest.TestCase):
         eps = []
         update.merge(eps, update.parse_feed(FEED), {"NEW00000003": "remove"})
         self.assertNotIn("NEW00000003", [e["id"] for e in eps])
+
+    def test_promos_and_shorts_are_skipped(self):
+        self.assertFalse(update.looks_like_episode("শুনুন World Classics-এ Julius Caesar"))
+        self.assertFalse(update.looks_like_episode("Friday Classics | Teaser | Mirchi Bangla", "https://www.youtube.com/shorts/x"))
+        self.assertFalse(update.looks_like_episode("Friday Classics | Teaser | Mirchi Bangla", seconds=45))
+        self.assertTrue(update.looks_like_episode("Julius Caesar | ষড়যন্ত্র ও বিশ্বাসঘাতকতার গল্প | World Classics | Friday Classics | Mirchi Bangla"))
 
     def test_iso_duration(self):
         self.assertEqual(update.iso_duration_seconds("PT41M17S"), 2477)
